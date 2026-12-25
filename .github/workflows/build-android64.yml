@@ -1,40 +1,31 @@
-name: Build BotPilot Android64
-
+name: Build BotPilot for Android
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
     paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'mod.json'
-      - 'CMakeLists.txt'
+      - 'BotPilot_Android_Source_v3.2.0.zip'
       - '.github/workflows/build-android64.yml'
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Compile Android64 .geode
+  build-android64:
+    name: Build BotPilot Android arm64
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build with Geode
-        id: build
-        uses: geode-sdk/build-geode-mod@main
-        with:
-          sdk: given
-          target: Android64
-          build-config: Release
-          android-min-sdk: '23'
+      - name: Extract BotPilot source archive
+        run: |
+          unzip -q BotPilot_Android_Source_v3.2.0.zip
+          test -f BotPilot_v3.2.0/mod.json
+          cp -a BotPilot_v3.2.0/. .
 
-      - name: Upload compiled .geode
-        uses: actions/upload-artifact@v4
+      - name: Build Geode mod for Android64
+        uses: geode-sdk/build-geode-mod-docker@v1
         with:
-          name: BotPilot-Android64-geode
-          path: ${{ steps.build.outputs.build-output }}
-          if-no-files-found: error
-          retention-days: 14
+          target: android64
+          upload: true
