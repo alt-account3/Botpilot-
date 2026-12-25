@@ -23,6 +23,9 @@ jobs:
           unzip -q BotPilot_Android_Source_v3.2.0.zip
           test -f BotPilot_v3.2.0/mod.json
           cp -a BotPilot_v3.2.0/. .
+          jq '.geode |= sub("^v"; "")' mod.json > mod.json.tmp
+          mv mod.json.tmp mod.json
+          echo "Geode requirement: $(jq -r '.geode' mod.json)"
 
       - name: Build Geode mod for Android64
         uses: geode-sdk/build-geode-mod-docker@v1
