@@ -23,6 +23,15 @@ jobs:
           unzip -q BotPilot_Android_Source_v3.2.0.zip
           test -f BotPilot_v3.2.0/mod.json
           cp -a BotPilot_v3.2.0/. .
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('src/main.cpp')
+          s = p.read_text()
+          s, count = re.subn(r'(?<!:)\bcore::', 'botpilot::core::', s)
+          p.write_text(s)
+          print(f'Qualified {count} core namespace references in src/main.cpp')
+          PY
           jq '.geode |= sub("^v"; "")' mod.json > mod.json.tmp
           mv mod.json.tmp mod.json
           echo "Geode requirement: $(jq -r '.geode' mod.json)"
